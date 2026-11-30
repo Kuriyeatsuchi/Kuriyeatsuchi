@@ -70,6 +70,14 @@ def star_dates(name_with_owner):
         return None
 
 
+def local_image(path):
+    """Picture for the ring, if one is kept in the repository."""
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        return "data:image/png;base64," + base64.b64encode(f.read()).decode()
+
+
 def image_data_uri(url, size=64):
     sep = "&" if "?" in url else "?"
     with urllib.request.urlopen(f"{url}{sep}s={size}", timeout=30) as resp:
@@ -206,7 +214,7 @@ def fetch(token, login):
     return {
         "year": year, "all_time": dict(all_time),
         "active_pct": round(100 * sum(1 for d in tracked if d["contributionCount"]) / len(tracked)),
-        "avatar": image_data_uri(user["avatarUrl"], 160),
+        "avatar": local_image("assets/avatar.png") or image_data_uri(user["avatarUrl"], 160),
         "languages": languages, "notable": notable, "rhythm": rhythm,
     }
 
