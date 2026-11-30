@@ -1,0 +1,43 @@
+name: Generate stats card
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/stats_card.py
+      - .github/workflows/stats.yml
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build stats.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATS_TOKEN: ${{ secrets.STATS_TOKEN }}
+        run: |
+          mkdir -p dist
+          python scripts/stats_card.py "${{ github.repository_owner }}" dist/stats.svg
+
+      - name: Publish to the stats branch
+        run: |
+          cd dist
+          git init -q -b stats
+          git config user.name "Kuri"
+          git config user.email "Alsharifyek@gmail.com"
+          git add stats.svg
+          git commit -q -m "Update stats card"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" stats

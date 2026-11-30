@@ -7,6 +7,8 @@
 
 <p>
   <img src="https://img.shields.io/badge/C++-00599C?style=flat-square&logo=cplusplus&logoColor=white" alt="C++" />
+  <img src="https://img.shields.io/badge/Go-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go" />
+  <img src="https://img.shields.io/badge/PHP-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP" />
   <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python" />
   <img src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white" alt="Astro" />
@@ -19,13 +21,5 @@
 ## GitHub Stats
 
 <p align="center">
-  <img height="165" align="top" src="https://github-readme-stats.vercel.app/api?username=Kuriyeatsuchi&hide=issues&show_icons=true&count_private=true&rank_icon=github&theme=github_dark" alt="GitHub stats" />
-  <img height="165" align="top" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Kuriyeatsuchi&layout=compact&langs_count=6&theme=github_dark" alt="Most used languages" />
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Kuriyeatsuchi/Kuriyeatsuchi/output/github-snake-dark.svg" />
-    <img src="https://raw.githubusercontent.com/Kuriyeatsuchi/Kuriyeatsuchi/output/github-snake.svg" alt="Contribution snake" />
-  </picture>
+  <img src="https://raw.githubusercontent.com/Kuriyeatsuchi/Kuriyeatsuchi/stats/stats.svg" alt="GitHub stats" />
 </p>
