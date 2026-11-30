@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import sys
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from html import escape
@@ -54,14 +55,19 @@ def graphql(token, query, variables=None):
     return data["data"]
 
 
-def star_dates(token, name_with_owner):
-    """Dates each star was given (REST, which the Actions token can read)."""
+def star_dates(name_with_owner):
+    """Dates each star was given. Star dates are public, and the Actions
+    token is limited to this repository, so this request is unauthenticated."""
     req = urllib.request.Request(
         f"https://api.github.com/repos/{name_with_owner}/stargazers?per_page=100",
-        headers={"Authorization": f"bearer {token}", "Accept": "application/vnd.github.star+json"},
+        headers={"Accept": "application/vnd.github.star+json", "User-Agent": "stats-card"},
     )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return [dt.datetime.fromisoformat(s["starred_at"].replace("Z", "+00:00")) for s in json.load(resp)]
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            return [dt.datetime.fromisoformat(s["starred_at"].replace("Z", "+00:00")) for s in json.load(resp)]
+    except urllib.error.HTTPError as e:
+        print(f"warning: could not read stars for {name_with_owner}: {e}", file=sys.stderr)
+        return []
 
 
 def image_data_uri(url, size=64):
@@ -137,7 +143,7 @@ def fetch(token, login):
     repos = user["repositories"]["nodes"]
     year["stars"] = sum(
         1 for r in repos if r["stargazerCount"]
-        for starred in star_dates(token, r["nameWithOwner"]) if starred >= year_ago
+        for starred in star_dates(r["nameWithOwner"]) if starred >= year_ago
     )
     all_time["stars"] = sum(r["stargazerCount"] for r in repos)
 
