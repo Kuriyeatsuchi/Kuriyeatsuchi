@@ -67,7 +67,7 @@ def star_dates(name_with_owner):
             return [dt.datetime.fromisoformat(s["starred_at"].replace("Z", "+00:00")) for s in json.load(resp)]
     except urllib.error.HTTPError as e:
         print(f"warning: could not read stars for {name_with_owner}: {e}", file=sys.stderr)
-        return []
+        return None
 
 
 def image_data_uri(url, size=64):
@@ -141,10 +141,17 @@ def fetch(token, login):
             all_time[k] += v
 
     repos = user["repositories"]["nodes"]
-    year["stars"] = sum(
-        1 for r in repos if r["stargazerCount"]
-        for starred in star_dates(r["nameWithOwner"]) if starred >= year_ago
-    )
+    # Stars given in the last year; None (shown as a dash) if GitHub
+    # refuses the lookup, rather than showing a wrong number.
+    year["stars"] = 0
+    for r in repos:
+        if not r["stargazerCount"]:
+            continue
+        dates = star_dates(r["nameWithOwner"])
+        if dates is None:
+            year["stars"] = None
+            break
+        year["stars"] += sum(1 for starred in dates if starred >= year_ago)
     all_time["stars"] = sum(r["stargazerCount"] for r in repos)
 
     # Languages: bytes in your own repositories plus lines you added in
@@ -216,7 +223,7 @@ TEXT, MUTED, LINE, BG = "#e6edf3", "#7d8590", "#30363d", "#0d1117"
 
 
 def fmt(n):
-    return f"{n:,}"
+    return "—" if n is None else f"{n:,}"
 
 
 def month(iso):
