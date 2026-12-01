@@ -15,8 +15,10 @@ import urllib.error
 import urllib.request
 from collections import defaultdict
 from html import escape
+from zoneinfo import ZoneInfo
 
 API = "https://api.github.com/graphql"
+TIMEZONE = "Asia/Riyadh"  # when a day counts as ended
 
 # Language colours for files counted from pull requests (GitHub linguist colours).
 LANG_COLORS = {
@@ -200,9 +202,12 @@ def fetch(token, login):
     days = [d for w in user["contributionsCollection"]["contributionCalendar"]["weeks"]
             for d in w["contributionDays"]]
     tracked = [d for d in days if d["date"] >= created.date().isoformat()] or days
-    rhythm = [0] * 7  # Monday first
-    for d in days:
-        rhythm[(d["weekday"] + 6) % 7] += d["contributionCount"]
+    # Weekly rhythm: the last 7 completed days, one bar per weekday (Monday
+    # first). Today is left out, so each bar changes once its day has ended.
+    today = dt.datetime.now(ZoneInfo(TIMEZONE)).date().isoformat()
+    rhythm = [0] * 7
+    for d in [d for d in days if d["date"] < today][-7:]:
+        rhythm[(d["weekday"] + 6) % 7] = d["contributionCount"]
 
     total_size = sum(lang_size.values()) or 1
     languages = sorted(
